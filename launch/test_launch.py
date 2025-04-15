@@ -33,6 +33,7 @@ def generate_launch_description() -> LaunchDescription:
     """Entry point function called by ros2 launch."""
     safety = LaunchConfiguration("safety")
     sparse = LaunchConfiguration("sparse")
+    closed_loop = LaunchConfiguration("closed_loop")
 
     ld = []
 
@@ -53,6 +54,16 @@ def generate_launch_description() -> LaunchDescription:
             default_value = "5",
             description = (
                 "[-] 1 / sampling ratio for the final raceline"
+            ),
+        )
+    )
+
+    ld.append(
+        DeclareLaunchArgument(
+            name = "closed_loop",
+            default_value = "False",
+            description = (
+                "when True, the path is created as a closed loop"
             ),
         )
     )
@@ -103,6 +114,7 @@ def generate_launch_description() -> LaunchDescription:
                 {
                     "safety": safety,
                     "sparse": sparse,
+                    "closed_loop": closed_loop,
                 },
             ],
         )

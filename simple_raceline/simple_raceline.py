@@ -110,6 +110,17 @@ class RacelineNode(Node):
         )
         self._sparse = self.get_parameter("sparse").value
 
+        self.declare_parameter(
+            "closed_loop", False, ParameterDescriptor(
+                name = "closed_loop",
+                type = ParameterType.PARAMETER_BOOL,
+                description = (
+                    "when True, the path is created as a closed loop"
+                ),
+            )
+        )
+        self._closed_loop = self.get_parameter("closed_loop").value
+
 
         # Subscribers
         self.create_subscription(
@@ -232,8 +243,11 @@ class RacelineNode(Node):
 
         # We do it again for a (x-1) shifted point to obtain "pre-finish line",
         # i.e., the initial set of nodes
-        prefinish_left_yr = yr - numpy.argmin(driveable_area[:yr, xc - 1][::-1]) + 1  # noqa: E501
-        prefinish_right_yr = yr + numpy.argmin(driveable_area[yr:, xc - 1]) - 1
+        if not self._closed_loop:
+            prefinish_left_yr = yr - numpy.argmin(driveable_area[:yr, xc - 1][::-1]) + 1  # noqa: E501
+            prefinish_right_yr = yr + numpy.argmin(driveable_area[yr:, xc - 1]) - 1  # noqa: E501
+        else:
+            prefinish_left_yr = prefinish_right_yr = yr
 
         # 4. Erode the driveable_area by n_safety pixels
         save_area = ~binary_erosion(
