@@ -2,6 +2,8 @@
 # setup.py
 """Setup file for colcon."""
 
+import os
+
 from glob import glob
 
 from setuptools import (
@@ -16,14 +18,29 @@ setup(
     version = "0.0.0",
     packages = find_packages(),
     data_files = [
-        ("share/ament_index/resource_index/packages",
-            ["resource/" + package_name]),
-        ("share/" + package_name, ["package.xml"]),
         (
-            "share/" + package_name + "/launch", glob("launch/*launch.py"),
+            os.path.join("share", "ament_index", "resource_index", "packages"),
+            [
+                os.path.join("resource", package_name),
+            ],
         ),
         (
-            "share/" + package_name + "/maps", glob("maps/*.[yp][amn][mg]*"),
+            os.path.join("share", package_name),
+            [
+                "package.xml",
+            ],
+        ),
+        (
+            os.path.join("share", package_name, "launch"),
+            glob(
+                os.path.join("launch", "*launch.[yxp][amy]*"),
+            ),
+        ),
+        (
+            os.path.join("share", package_name, "maps"),
+            glob(
+                os.path.join("maps", "*.[yp][amn][mg]*"),
+            ),
         ),
     ],
     install_requires = [
