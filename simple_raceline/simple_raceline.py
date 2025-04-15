@@ -230,14 +230,10 @@ class RacelineNode(Node):
         finish_left_yr = yr - numpy.argmin(driveable_area[:yr, xc][::-1]) + 1
         finish_right_yr = yr + numpy.argmin(driveable_area[yr:, xc]) - 1
 
-        # We do it again for a (x+1) shifted point to obtain "start line",
+        # We do it again for a (x-1) shifted point to obtain "pre-finish line",
         # i.e., the initial set of nodes
-        if False:  # Use the whole starting line...
-            start_left_yr = yr - numpy.argmin(driveable_area[:yr, xc + 1][::-1]) + 1  # noqa: E501
-            start_right_yr = yr + numpy.argmin(driveable_area[yr:, xc + 1]) - 1
-        else:  # ... or just the starting point.
-            start_left_yr = yr
-            start_right_yr = yr
+        prefinish_left_yr = yr - numpy.argmin(driveable_area[:yr, xc - 1][::-1]) + 1  # noqa: E501
+        prefinish_right_yr = yr + numpy.argmin(driveable_area[yr:, xc - 1]) - 1
 
         # 4. Erode the driveable_area by n_safety pixels
         save_area = ~binary_erosion(
@@ -251,19 +247,16 @@ class RacelineNode(Node):
 
 
         # 5. Calculate distance for each point in the save_area
-        # TODO: This is reversed; it should be "distance to the finish line",
-        # not "progress".
-        # TODO: Also, the original does not consider closed paths. So really do
-        # a finish line that is not closed.
         costmap = numpy.ones_like(save_area, dtype = float) * numpy.inf
 
         # Initialize the costmap
         costmap[finish_left_yr:finish_right_yr + 1, xc] = 0
-        costmap[start_left_yr:start_right_yr + 1, xc + 1] = 1
+        costmap[prefinish_left_yr:prefinish_right_yr + 1, xc - 1] = 1
 
         # Initialize start nodes
         nodes = [
-            (_y, xc + 1) for _y in range(start_left_yr, start_right_yr + 1)
+            (_y, xc - 1)
+            for _y in range(prefinish_left_yr, prefinish_right_yr + 1)
         ]
 
         while nodes:  # effectively works as len(nodes) > 0
@@ -352,11 +345,9 @@ class RacelineNode(Node):
 
 
         # 7. Increase the point sparsity
-        # As usual in Python 3 (not Py2!), `reversed` returns an iterator.
-        sparse_path = list(reversed(path))
         # Note that this method is not perfect; the space between the last
         # and the first point might be different.
-        sparse_path = sparse_path[::self._sparse]
+        sparse_path = path[::self._sparse]
 
 
         # 8. Publish the resulting path
