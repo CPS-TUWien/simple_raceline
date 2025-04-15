@@ -19,6 +19,7 @@ from skimage.morphology import binary_erosion
 from typing import (
     List,
     Optional,
+    Tuple,
 )
 
 # ROS2 client library
@@ -56,7 +57,7 @@ class RacelineNode(Node):
     Note that we consider initial + map orientation (0, 0, 0, 1).
     """
 
-    def __init__(self, name = "simple_raceline", **kwargs) -> None:
+    def __init__(self, name: str = "simple_raceline", **kwargs) -> None:
         """Initialize the node.
 
         Arguments
@@ -68,10 +69,10 @@ class RacelineNode(Node):
 
 
         # Attributes
-        self._map = None
-        self._origin = ()
-        self._safety = 5
-        self._sparse = 5
+        self._map: OccupancyGrid
+        self._origin: Tuple[float, float]
+        self._safety: int
+        self._sparse: int
 
         # Parameters
         self.declare_parameter(
