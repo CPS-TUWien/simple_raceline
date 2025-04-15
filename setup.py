@@ -33,7 +33,7 @@ setup(
         (
             os.path.join("share", package_name, "launch"),
             glob(
-                os.path.join("launch", "*launch.[yxp][amy]*"),
+                os.path.join("launch", "*launch.[yxpr][amyv]*"),
             ),
         ),
         (

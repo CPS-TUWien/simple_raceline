@@ -13,6 +13,7 @@ from launch import (
 
 from launch.actions import (
     DeclareLaunchArgument,
+    Shutdown,
 )
 
 from launch.substitutions import (
@@ -117,6 +118,24 @@ def generate_launch_description() -> LaunchDescription:
                     "closed_loop": closed_loop,
                 },
             ],
+        )
+    )
+
+    # rViz2
+    ld.append(
+        Node(
+            package = "rviz2",
+            executable = "rviz2",
+            name = "rviz2",
+            arguments = [
+                "-d",
+                PathJoinSubstitution([
+                    FindPackageShare("simple_raceline"),
+                    "launch",
+                    "test_launch.rviz",
+                ]),
+            ],
+            on_exit = Shutdown(),
         )
     )
 
