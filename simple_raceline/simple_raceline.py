@@ -128,6 +128,13 @@ class RacelineNode(Node):
             )
         )
 
+        self.pub_costmap = self.create_publisher(
+            OccupancyGrid, "/map/costmap", QoSProfile(
+                depth = 1,
+                durability = DurabilityPolicy.TRANSIENT_LOCAL,
+            )
+        )
+
 
     def callback_map(self, msg: OccupancyGrid) -> None:
         """Obtain the map and compute the raceline.
@@ -380,37 +387,14 @@ class RacelineNode(Node):
         )
 
 
-        # # Obtain the point in the array
-        self.pub_map = self.create_publisher(
-            OccupancyGrid, "/map/alt", 1
-        )
-        msg2 = msg
-        _data = numpy.ravel(self._map).astype(numpy.uint8)
-        _data *= 100
-        msg2.data = _data.tolist()
-        self.pub_map.publish(msg2)
-
-
-        self.pub_map2 = self.create_publisher(
-            OccupancyGrid, "/map/alt2", 1
-        )
-        msg3 = msg
-        _data = numpy.ravel(save_area).astype(numpy.uint8)
-        _data *= 100
-        msg3.data = _data.tolist()
-        self.pub_map2.publish(msg3)
-
-
-        self.pub_map4 = self.create_publisher(
-            OccupancyGrid, "/map/alt4", 1
-        )
-        msg4 = msg
+        # Publish the internal costmap
+        m = msg
         _data = numpy.ravel(costmap)
         _data[_data == numpy.inf] = 0
-        _data /= max(_data)
-        _data *= 98
-        msg4.data = _data.astype(numpy.uint8).tolist()
-        self.pub_map4.publish(msg4)
+        _data /= max(_data)  # Normalize to...
+        _data *= 98          # ... 0-98 (check the costmap value meaning)
+        m.data = _data.astype(numpy.uint8).tolist()
+        self.pub_costmap.publish(m)
 
 
 ######################
