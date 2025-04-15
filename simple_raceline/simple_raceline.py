@@ -9,6 +9,7 @@ Created for ARC 2025 course.
 ######################
 
 import sys
+import time
 
 import numpy
 
@@ -136,6 +137,8 @@ class RacelineNode(Node):
         msg: OccupancyGrid
             Message containing the map of the environment.
         """
+        start_time = time.time()
+
         self.get_logger().debug(
             "Obtained OccupancyGrid message: "
             f"height: {msg.info.height}, "
@@ -371,6 +374,10 @@ class RacelineNode(Node):
             )
 
         self.pub_path.publish(p)
+
+        self.get_logger().info(
+            f"Raceline published in {time.time() - start_time:.3f} seconds."
+        )
 
 
         # # Obtain the point in the array
