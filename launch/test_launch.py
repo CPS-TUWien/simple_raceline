@@ -11,7 +11,12 @@ from launch import (
     LaunchDescription,
 )
 
+from launch.actions import (
+    DeclareLaunchArgument,
+)
+
 from launch.substitutions import (
+    LaunchConfiguration,
     PathJoinSubstitution,
 )
 
@@ -26,11 +31,35 @@ from launch_ros.substitutions import (
 
 def generate_launch_description() -> LaunchDescription:
     """Entry point function called by ros2 launch."""
-    nodes = []
+    safety = LaunchConfiguration("safety")
+    sparse = LaunchConfiguration("sparse")
 
+    ld = []
 
+    # Arguments
+    ld.append(
+        DeclareLaunchArgument(
+            name = "safety",
+            default_value = "5",
+            description = (
+                "[-] amount of pixels eroded from the driveable area"
+            ),
+        )
+    )
+
+    ld.append(
+        DeclareLaunchArgument(
+            name = "sparse",
+            default_value = "5",
+            description = (
+                "[-] 1 / sampling ratio for the final raceline"
+            ),
+        )
+    )
+
+    # Nodes
     # Map server
-    nodes.append(
+    ld.append(
         Node(
             package = "nav2_map_server",
             executable = "map_server",
@@ -48,7 +77,7 @@ def generate_launch_description() -> LaunchDescription:
     )
 
     # Lifecycle manager (to turn on the map_server)
-    nodes.append(
+    ld.append(
         Node(
             package = "nav2_lifecycle_manager",
             executable = "lifecycle_manager",
@@ -65,14 +94,19 @@ def generate_launch_description() -> LaunchDescription:
     )
 
     # Simple raceline node
-    nodes.append(
+    ld.append(
         Node(
             package = "simple_raceline",
             executable = "simple_raceline",
             name = "simple_raceline",
-            parameters = [],
+            parameters = [
+                {
+                    "safety": safety,
+                    "sparse": sparse,
+                },
+            ],
         )
     )
 
 
-    return LaunchDescription(nodes)
+    return LaunchDescription(ld)
