@@ -208,7 +208,7 @@ class RacelineNode(Node):
         # 2. Obtain the driveable area
         res = msg.info.resolution
         xc = int(-self._origin[0] / res)
-        yr = int(msg.info.height + (self._origin[1] / res))
+        yr = int(-self._origin[1] / res)
 
         driveable_area = ~numpy.bitwise_and(
             # `flood_fill` returns changed image...
