@@ -39,7 +39,7 @@ setup(
         (
             os.path.join("share", package_name, "maps"),
             glob(
-                os.path.join("maps", "*.[yp][amn][mg]*"),
+                os.path.join("maps", "*.[yp][agmn][mg]*"),
             ),
         ),
     ],
