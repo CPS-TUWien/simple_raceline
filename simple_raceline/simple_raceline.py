@@ -183,6 +183,7 @@ class RacelineNode(Node):
 
 
         # Intermezzo: Convert starting point coordinates
+        # (this is used when loading an image directly)
         """
                +c  (numpy column, 2nd axis)
             +------>
@@ -202,6 +203,22 @@ class RacelineNode(Node):
             |
             +------>
                +x  (map x, 1st axis)
+        (origin)
+        """
+
+        # (this is used when obtaining the image from an occupancy_grid msg)
+        """
+                        ^
+                        |
+                        |
+                        O----->  (true map origin)
+
+            ^
+            |
+         +y |  (map y, 2nd axis) = +r (numpy row, 1st axis)
+            |
+            +------>
+               +x  (map x, 1st axis) = +c (numpy column, 2nd axis)
         (origin)
         """
 
